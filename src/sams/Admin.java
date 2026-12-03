@@ -1,6 +1,7 @@
 package sams;
 
 import java.io.Serializable;
+import java.util.ArrayList;
 
 public class Admin extends User implements Serializable {
 
@@ -25,8 +26,9 @@ public class Admin extends User implements Serializable {
         return false;
     }
 
-    public void listStudents(FileManager fm) {
+    public ArrayList<Student> listStudents(FileManager fm) {
         // TODO (John Adel): Loop over fm.users and process instanceof Student
+        return null;
     }
 
     public Student searchStudent(FileManager fm, String keyword) {
@@ -34,8 +36,9 @@ public class Admin extends User implements Serializable {
         return null;
     }
 
-    public void generateStudentReport(FileManager fm, String filterType, String value) {
+    public String generateStudentReport(FileManager fm, String filterType, String value) {
         // TODO (John Adel): Filter students by "LEVEL", "DEPT", or "PROGRAM" matching value
+        return null;
     }
 
     // ===================== Mostafa Mahmoud: Departments & Courses (Modules 1.b & 1.c) =====================
@@ -49,13 +52,19 @@ public class Admin extends User implements Serializable {
         return false;
     }
 
+    public boolean deleteCourse(FileManager fm, Course c) {
+        // TODO (Mostafa Mahmoud): Find Course by courseCode in fm.courses, Check That getRegistration().isEmpty(),remove it, and FileManager.saveData(fm)
+        return false;
+    }
+
     public boolean updateCourse(FileManager fm, String code, String newTitle, int newCapacity) {
         // TODO (Mostafa Mahmoud): Find course by code in fm.courses, update title & capacity, and FileManager.saveData(fm)
         return false;
     }
 
-    public void listCourses(FileManager fm) {
+    public ArrayList<Course> listCourses(FileManager fm) {
         // TODO (Mostafa Mahmoud): Loop over fm.courses and list all courses
+        return null;
     }
 
     public Course searchCourse(FileManager fm, String code) {
