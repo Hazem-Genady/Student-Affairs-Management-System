@@ -20,15 +20,30 @@ public class Course implements Serializable {
         this.registrations = new ArrayList<>();
     }
 
-    // ===================== Yoel Ayman: Course Validations =====================
+    // ===================== Uoeel Ayman: Course Validations =====================
     public boolean checkCapacity() {
-        // TODO (Yoel Ayman): Return true if registrations.size() < courseCapacity
-        return false;
+        return registrations.size() < courseCapacity;
     }
 
     public boolean checkPrerequisites(Student s) {
-        // TODO (Yoel Ayman): Return true if prerequisites is empty OR student s passed every prerequisite (grade >= 50)
-        return false;
+        if (s == null) {
+            return false;
+        }
+        // Every prerequisite must be passed (grade >= 50)
+        for (Course prereq : prerequisites) {
+            boolean passed = false;
+            for (Registration r : s.getRegistrations()) {
+                if (r.getCourse().getCourseCode().equalsIgnoreCase(prereq.getCourseCode())
+                        && r.getGrade() >= 50) {
+                    passed = true;
+                    break;
+                }
+            }
+            if (!passed) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public void addPrerequisite(Course c) {

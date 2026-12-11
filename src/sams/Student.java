@@ -19,15 +19,40 @@ public class Student extends User implements Serializable {
         this.registrations = new ArrayList<>();
     }
 
-    // ===================== Yoel Ayman: Student Portal =====================
+    // ===================== Uoeel Ayman: Student Portal =====================
     public String viewAcademicHistory() {
-        // TODO (Yoel Ayman): Return formatted string of student's registered courses, grades, and attendance
-        return "";
+        if (registrations == null || registrations.isEmpty()) {
+            return "No registered courses yet.";
+        }
+
+        StringBuilder report = new StringBuilder();
+        for (Registration r : registrations) {
+            report.append("Course: ").append(r.getCourse()).append("\n");
+
+            if (r.getGrade() < 0) {
+                report.append("Grade: Not Yet Graded\n");
+            } else {
+                report.append("Grade: ").append(r.getGrade())
+                        .append(r.getGrade() >= 50 ? " (Passed)" : " (Failed)")
+                        .append("\n");
+            }
+
+            report.append("Attendance: ").append(r.getAttendanceRecord()).append("\n\n");
+        }
+        return report.toString();
     }
 
     public boolean updateStudentProfile(FileManager fm, String newName, String newEmail, String newPassword) {
-        // TODO (Yoel Ayman): Validate inputs are not empty, call super.updateProfile(...), and FileManager.saveData(fm)
-        return false;
+        if (fm == null
+                || newName == null || newName.trim().isEmpty()
+                || newEmail == null || !newEmail.contains("@")
+                || newPassword == null || newPassword.trim().isEmpty()) {
+            return false;
+        }
+
+        super.updateProfile(newName.trim(), newEmail.trim(), newPassword);
+        FileManager.saveData(fm);
+        return true;
     }
 
     //---------------------Getters & Setters---------------------//
