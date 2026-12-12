@@ -5,39 +5,96 @@ import java.util.ArrayList;
 
 public class Admin extends User implements Serializable {
 
-    //---------------------Constructor---------------------//
+    // ---------------------Constructor---------------------//
     public Admin(String id, String name, String email, String password) {
         super(id, name, email, password, "ADMIN");
     }
 
-    // ===================== John Adel: Student Management (Modules 1.a & 4.a) =====================
+    // ===================== John Adel: Student Management (Modules 1.a & 4.a)
+    // =====================
     public boolean addStudent(FileManager fm, Student s) {
-        // TODO (John Adel): Check ID uniqueness in fm.users, add s, and FileManager.saveData(fm)
-        return false;
+        if (fm == null || fm.users == null || s == null || s.getId() == null || s.getId().trim().isEmpty()) {
+            return false;
+        }
+
+        for (User u : fm.users) {
+            if (u.getId().trim().equalsIgnoreCase(s.getId().trim()))
+                return false;
+        }
+        fm.users.add(s);
+        FileManager.saveData(fm);
+        return true;
     }
 
     public boolean updateStudent(FileManager fm, String id, String newName, int newLevel) {
-        // TODO (John Adel): Find student by id in fm.users, update name & level, and FileManager.saveData(fm)
+        if (fm == null || fm.users == null || id == null || id.trim().isEmpty()
+                || newName == null || newName.trim().isEmpty() || newLevel < 1 || newLevel > 6) {
+            return false;
+        }
+
+        String targetId = id.trim();
+        for (User u : fm.users) {
+            if (u instanceof Student && u.getId() != null && u.getId().trim().equalsIgnoreCase(targetId)) {
+                Student s = (Student) u;
+                s.setName(newName.trim());
+                s.setLevel(newLevel);
+                FileManager.saveData(fm);
+                return true;
+            }
+        }
         return false;
     }
 
     public boolean deleteStudent(FileManager fm, String id) {
-        // TODO (John Adel): Find student by id in fm.users, remove it, and FileManager.saveData(fm)
+        if (fm == null || fm.users == null || id == null || id.trim().isEmpty()) {
+            return false;
+        }
+
+        String targetId = id.trim();
+        for (int i = 0; i < fm.users.size(); i++) {
+            User u = fm.users.get(i);
+            if (u instanceof Student && u.getId() != null && u.getId().trim().equalsIgnoreCase(targetId)) {
+                fm.users.remove(i);
+                FileManager.saveData(fm);
+                return true;
+            }
+        }
         return false;
     }
 
     public ArrayList<Student> listStudents(FileManager fm) {
-        // TODO (John Adel): Loop over fm.users and process instanceof Student
-        return null;
+        ArrayList<Student> students = new ArrayList<>();
+        if (fm == null || fm.users == null) {
+            return students;
+        }
+
+        for (User u : fm.users) {
+            if (u instanceof Student) {
+                students.add((Student) u);
+            }
+        }
+        return students;
     }
 
     public Student searchStudent(FileManager fm, String keyword) {
-        // TODO (John Adel): Search by id or name in fm.users and return matching Student (or null)
+        if (fm == null || fm.users == null || keyword == null || keyword.trim().isEmpty()) {
+            return null;
+        }
+
+        for (User u : fm.users) {
+            if (u instanceof Student) {
+                if (u.getId() != null && u.getId().trim().equalsIgnoreCase(keyword.trim())
+                        || u.getName() != null && u.getName().toLowerCase().contains(keyword.trim().toLowerCase())) {
+                    return (Student) u;
+                }
+            }
+        }
         return null;
     }
 
     public String generateStudentReport(FileManager fm, String filterType, String value) {
-        // TODO (John Adel): Filter students by "LEVEL", "DEPT", or "PROGRAM" matching value
+        // TODO (John Adel): Filter students by "LEVEL", "DEPT", or "PROGRAM" matching
+        // value
         return null;
     }
 
@@ -130,19 +187,60 @@ public Course searchCourse(FileManager fm, String code) {
     // ===================== John Yasser: Course Registration (Modules 2.a & 2.b) =====================
     public boolean registerStudent(FileManager fm, Student s, Course c) {
         // TODO (John Yasser):
-        // 1. Check s is not already registered in c
-        // 2. Check c.checkCapacity() && c.checkPrerequisites(s)
-        // 3. Create new Registration(s, c), add to fm.registrations, s.getRegistrations(), and c.getRegistrations()
-        // 4. Call FileManager.saveData(fm) and return true
-        return false;
+        if (fm == null || c == null || s == null
+                || c.getCourseCode() == null || c.getCourseCode().trim().isEmpty()
+                || fm.registrations == null || s.getRegistrations() == null || c.getRegistrations() == null) {
+            return false;
+        }
+        if (s.getRegistrations() != null) {
+            for (Registration r : s.getRegistrations()) {
+                if (r != null && r.getCourse() != null
+                        && r.getCourse().getCourseCode().trim().equalsIgnoreCase(c.getCourseCode().trim())) {
+                    return false;
+                }
+            }
+        }
+        if (!c.checkCapacity() || !c.checkPrerequisites(s))
+            return false;
+        Registration atran = new Registration(s, c);
+        fm.registrations.add(atran);
+        s.getRegistrations().add(atran);
+        c.getRegistrations().add(atran);
+        FileManager.saveData(fm);
+        return true;
     }
 
     public boolean removeCourseFromStudent(FileManager fm, Student s, Course c) {
-        // TODO (John Yasser): Find Registration linking s & c, remove from fm, s, and c lists, then FileManager.saveData(fm)
-        return false;
+        if (fm == null || c == null || s == null
+                || c.getCourseCode() == null || c.getCourseCode().trim().isEmpty()
+                || fm.registrations == null || s.getRegistrations() == null || c.getRegistrations() == null) {
+            return false;
+        }
+
+        Registration targetReg = null;
+        String targetCode = c.getCourseCode().trim();
+
+        for (Registration r : s.getRegistrations()) {
+            if (r != null && r.getCourse() != null && r.getCourse().getCourseCode() != null
+                    && r.getCourse().getCourseCode().trim().equalsIgnoreCase(targetCode)) {
+                targetReg = r;
+                break;
+            }
+        }
+
+        if (targetReg == null) {
+            return false;
+        }
+
+        fm.registrations.remove(targetReg);
+        s.getRegistrations().remove(targetReg);
+        c.getRegistrations().remove(targetReg);
+
+        FileManager.saveData(fm);
+        return true;
     }
 
-    //---------------------Getters & Overrides---------------------//
+    // ---------------------Getters & Overrides---------------------//
     @Override
     public String getFullDetails() {
         return "Role: Admin\n"
