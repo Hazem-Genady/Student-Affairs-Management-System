@@ -41,37 +41,92 @@ public class Admin extends User implements Serializable {
         return null;
     }
 
-    // ===================== Mostafa Mahmoud: Departments & Courses (Modules 1.b & 1.c) =====================
     public boolean manageDepartment(FileManager fm, Department d) {
-        // TODO (Mostafa Mahmoud): Check duplicate deptId in fm.departments, add d, and FileManager.saveData(fm)
+    if (fm == null || d == null || d.getDeptId() == null || d.getDeptId().trim().isEmpty()) {
         return false;
     }
+    for (Department dept : fm.departments) {
+        if (dept.getDeptId().equalsIgnoreCase(d.getDeptId().trim())) {
+            return false;
+        }
+    }
+    fm.departments.add(d);
+    FileManager.saveData(fm);
+    return true;
+}
 
-    public boolean addCourse(FileManager fm, Course c) {
-        // TODO (Mostafa Mahmoud): Check duplicate courseCode in fm.courses, add c, and FileManager.saveData(fm)
+public boolean addCourse(FileManager fm, Course c) {
+    if (fm == null || c == null || c.getCourseCode() == null
+            || c.getCourseCode().trim().isEmpty() || c.getCourseCapacity() <= 0) {
         return false;
     }
+    for (Course course : fm.courses) {
+        if (course.getCourseCode().equalsIgnoreCase(c.getCourseCode().trim())) {
+            return false;
+        }
+    }
+    fm.courses.add(c);
+    FileManager.saveData(fm);
+    return true;
+}
 
-    public boolean deleteCourse(FileManager fm, Course c) {
-        // TODO (Mostafa Mahmoud): Find Course by courseCode in fm.courses, Check That getRegistration().isEmpty(),remove it, and FileManager.saveData(fm)
+public boolean deleteCourse(FileManager fm, Course c) {
+    if (fm == null || c == null || c.getCourseCode() == null
+            || c.getCourseCode().trim().isEmpty()) {
         return false;
     }
-
-    public boolean updateCourse(FileManager fm, String code, String newTitle, int newCapacity) {
-        // TODO (Mostafa Mahmoud): Find course by code in fm.courses, update title & capacity, and FileManager.saveData(fm)
+    Course target = null;
+    for (Course course : fm.courses) {
+        if (course.getCourseCode().equalsIgnoreCase(c.getCourseCode().trim())) {
+            target = course;
+            break;
+        }
+    }
+    if (target == null) {
         return false;
     }
+    if (!target.getRegistrations().isEmpty()) {
+        return false;
+    }
+    fm.courses.remove(target);
+    FileManager.saveData(fm);
+    return true;
+}
 
-    public ArrayList<Course> listCourses(FileManager fm) {
-        // TODO (Mostafa Mahmoud): Loop over fm.courses and list all courses
+public boolean updateCourse(FileManager fm, String code, String newTitle, int newCapacity) {
+    if (fm == null || code == null || code.trim().isEmpty()
+            || newTitle == null || newTitle.trim().isEmpty() || newCapacity <= 0) {
+        return false;
+    }
+    for (Course course : fm.courses) {
+        if (course.getCourseCode().equalsIgnoreCase(code.trim())) {
+            course.setCourseTitle(newTitle.trim());
+            course.setCourseCapacity(newCapacity);
+            FileManager.saveData(fm);
+            return true;
+        }
+    }
+    return false;
+}
+
+public ArrayList<Course> listCourses(FileManager fm) {
+    if (fm == null || fm.courses == null) {
+        return new ArrayList<>();
+    }
+    return fm.courses;
+}
+
+public Course searchCourse(FileManager fm, String code) {
+    if (fm == null || code == null || code.trim().isEmpty()) {
         return null;
     }
-
-    public Course searchCourse(FileManager fm, String code) {
-        // TODO (Mostafa Mahmoud): Find course by code in fm.courses and return it (or null)
-        return null;
+    for (Course course : fm.courses) {
+        if (course.getCourseCode().equalsIgnoreCase(code.trim())) {
+            return course;
+        }
     }
-
+    return null;
+}
     // ===================== John Yasser: Course Registration (Modules 2.a & 2.b) =====================
     public boolean registerStudent(FileManager fm, Student s, Course c) {
         // TODO (John Yasser):
