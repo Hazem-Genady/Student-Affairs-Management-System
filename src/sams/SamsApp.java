@@ -20,7 +20,6 @@ public class SamsApp {
         });
     }
 
-    // Sample data initialized on first launch if data.dat does not exist yet
     private static void createSampleData(FileManager fm) {
         Department cs = new Department("D01", "Computer Science");
         Program se = new Program("P01", "Software Engineering");
