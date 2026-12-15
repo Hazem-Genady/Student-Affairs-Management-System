@@ -175,6 +175,7 @@ public class StudentFrame extends JFrame {
 
         if (student.updateStudentProfile(fm, name, email, password)) {
             setStatus("Profile saved.");
+            setTitle("SAMS - Student - " + student.getName());
             passwordField.setText("");
             nameField.setText(student.getName());
             emailField.setText(student.getEmail());

@@ -155,7 +155,7 @@ public class InstructorFrame extends JFrame {
                 student.getId(),
                 student.getName(),
                 gradeText(registration.getGrade()),
-                registration.getAttendanceRecord().size()
+                attendanceText(registration)
             });
         }
 
@@ -199,6 +199,7 @@ public class InstructorFrame extends JFrame {
 
         if (instructor.recordGrade(fm, student, course, grade)) {
             setStatus("Recorded " + grade + " for " + student.getName() + " in " + course.getCourseCode() + ".");
+            gradeField.setText("");
             refreshStudents();
         } else {
             setStatus("Not recorded: the grade must be between 0 and 100, and the student must be registered in this course.");
@@ -241,6 +242,20 @@ public class InstructorFrame extends JFrame {
         area.setCaretPosition(0);
         JOptionPane.showMessageDialog(this, new JScrollPane(area),
                 "Attendance Report - " + course.getCourseCode(), JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    private String attendanceText(Registration registration) {
+        if (registration.getAttendanceRecord().isEmpty()) {
+            return "None";
+        }
+        StringBuilder text = new StringBuilder();
+        for (String record : registration.getAttendanceRecord()) {
+            if (text.length() > 0) {
+                text.append(" | ");
+            }
+            text.append(record);
+        }
+        return text.toString();
     }
 
     private String gradeText(double grade) {

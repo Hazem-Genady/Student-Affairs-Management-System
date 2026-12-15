@@ -20,7 +20,6 @@ public class SamsApp {
         });
     }
 
-    // The same sample data as SAMS.main(), so the first run works without running SAMS.java first.
     private static void createSampleData(FileManager fm) {
         Department cs = new Department("D01", "Computer Science");
         Program se = new Program("P01", "Software Engineering");
@@ -32,7 +31,7 @@ public class SamsApp {
         fm.users.add(new Student("S01", "Beshair", "std@uni.edu", "1234", 2, cs, se));
 
         fm.courses.add(new Course("CS101", "Programming 1", 50));
-
+z
         FileManager.saveData(fm);
     }
 }
