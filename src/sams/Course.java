@@ -46,10 +46,33 @@ public class Course implements Serializable {
         return true;
     }
 
-    public void addPrerequisite(Course c) {
-        if (c != null && !this.prerequisites.contains(c)) {
-            this.prerequisites.add(c);
+    public boolean addPrerequisite(Course c) {
+        if (c == null || c.getCourseCode() == null || c.getCourseCode().trim().isEmpty()) {
+            return false;
         }
+        String newCode = c.getCourseCode().trim();
+        // Prevent adding the course as a prerequisite to itself
+        if (this.courseCode != null && this.courseCode.trim().equalsIgnoreCase(newCode)) {
+            return false;
+        }
+        // Prevent duplicate prerequisites
+        for (Course existing : this.prerequisites) {
+            if (existing != null && existing.getCourseCode() != null
+                    && existing.getCourseCode().trim().equalsIgnoreCase(newCode)) {
+                return false;
+            }
+        }
+        // Prevent direct circular dependency (c already requires this course)
+        if (c.getPrerequisites() != null && this.courseCode != null) {
+            for (Course reverse : c.getPrerequisites()) {
+                if (reverse != null && reverse.getCourseCode() != null
+                        && reverse.getCourseCode().trim().equalsIgnoreCase(this.courseCode.trim())) {
+                    return false;
+                }
+            }
+        }
+        this.prerequisites.add(c);
+        return true;
     }
 
     //---------------------Getters & Setters---------------------//
@@ -74,11 +97,16 @@ public class Course implements Serializable {
     }
 
     public void setCourseTitle(String courseTitle) {
-        this.courseTitle = courseTitle;
+        if (courseTitle != null && !courseTitle.trim().isEmpty()) {
+            this.courseTitle = courseTitle.trim();
+        }
     }
 
     public void setCourseCapacity(int courseCapacity) {
-        this.courseCapacity = courseCapacity;
+        int minCapacity = (registrations != null) ? registrations.size() : 0;
+        if (courseCapacity > 0 && courseCapacity >= minCapacity) {
+            this.courseCapacity = courseCapacity;
+        }
     }
 
     @Override

@@ -1,5 +1,6 @@
 package sams;
 
+import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Font;
 import java.awt.GridLayout;
@@ -26,30 +27,35 @@ public class AdminFrame extends JFrame {
     private final FileManager fm;
     private final Admin admin;
 
+    // Tab 1: Students
     private DefaultTableModel studentsModel;
     private JTable studentsTable;
     private JTextField studentSearchField;
     private final ArrayList<Student> shownStudents = new ArrayList<>();
 
+    // Tab 2: Departments & Programs
+    private DefaultTableModel departmentsModel;
+    private JTable departmentsTable;
+    private JComboBox<Department> deptManageBox;
+    private final ArrayList<Department> shownRowDepts = new ArrayList<>();
+    private final ArrayList<Program> shownRowPrograms = new ArrayList<>();
+
+    // Tab 3: Courses & Prerequisites
     private DefaultTableModel coursesModel;
     private JTable coursesTable;
     private JTextField courseSearchField;
     private final ArrayList<Course> shownCourses = new ArrayList<>();
 
-    private DefaultTableModel departmentsModel;
-    private JTable departmentsTable;
-    private JComboBox<Department> deptBox;
-    private JComboBox<Program> deptProgramBox;
-    private final ArrayList<Department> shownDepartments = new ArrayList<>();
-
-    private JComboBox<String> reportTypeBox;
-    private JComboBox<String> reportValueBox;
-    private JTextArea reportArea;
-
+    // Tab 4: Registrations
     private JComboBox<Student> studentBox;
     private JComboBox<Course> courseBox;
     private DefaultTableModel registrationsModel;
     private JTable registrationsTable;
+
+    // Tab 5: Reports
+    private JComboBox<String> reportFilterBox;
+    private JComboBox<String> reportValueBox;
+    private JTextArea studentReportArea;
 
     private JLabel statusLabel;
 
@@ -75,28 +81,28 @@ public class AdminFrame extends JFrame {
         studentsTable = new JTable(studentsModel);
         studentSearchField = new JTextField();
 
+        departmentsModel = readOnlyModel(new Object[]{"Dept ID", "Dept Name", "Program ID", "Program Name"});
+        departmentsTable = new JTable(departmentsModel);
+        deptManageBox = new JComboBox<>();
+
         coursesModel = readOnlyModel(new Object[]{"Code", "Title", "Capacity", "Enrolled", "Prerequisites"});
         coursesTable = new JTable(coursesModel);
         courseSearchField = new JTextField();
-
-        departmentsModel = readOnlyModel(new Object[]{"ID", "Department", "Programs"});
-        departmentsTable = new JTable(departmentsModel);
-        deptBox = new JComboBox<>();
-        deptProgramBox = new JComboBox<>();
-
-        reportTypeBox = new JComboBox<>(new String[]{"ALL", "LEVEL", "DEPT", "PROGRAM"});
-        reportValueBox = new JComboBox<>();
-        reportArea = new JTextArea();
 
         studentBox = new JComboBox<>();
         courseBox = new JComboBox<>();
         registrationsModel = readOnlyModel(new Object[]{"Student", "Course", "Grade"});
         registrationsTable = new JTable(registrationsModel);
 
+        reportFilterBox = new JComboBox<>(new String[]{"ALL", "LEVEL", "DEPT", "PROGRAM"});
+        reportValueBox = new JComboBox<>();
+        studentReportArea = new JTextArea();
+
         statusLabel = new JLabel(" ");
         statusLabel.setBounds(10, 525, 870, 25);
         add(statusLabel);
 
+        // ==================== TAB 1: STUDENTS ====================
         JPanel studentsPanel = new JPanel();
         studentsPanel.setLayout(null);
 
@@ -136,58 +142,37 @@ public class AdminFrame extends JFrame {
         studentsScroll.setBounds(10, 88, 845, 375);
         studentsPanel.add(studentsScroll);
 
+        // ==================== TAB 2: DEPARTMENTS & PROGRAMS ====================
         JPanel departmentsPanel = new JPanel();
         departmentsPanel.setLayout(null);
 
-        JButton addDepartmentButton = new JButton("Add Department");
-        addDepartmentButton.setBounds(10, 10, 150, 30);
-        addDepartmentButton.addActionListener(e -> addDepartment());
-        departmentsPanel.add(addDepartmentButton);
+        JButton addDeptButton = new JButton("Add Department");
+        addDeptButton.setBounds(10, 10, 145, 30);
+        addDeptButton.addActionListener(e -> addDepartment());
+        departmentsPanel.add(addDeptButton);
+
+        JLabel deptSelectLabel = new JLabel("Department:");
+        deptSelectLabel.setBounds(170, 13, 82, 25);
+        departmentsPanel.add(deptSelectLabel);
+
+        deptManageBox.setBounds(255, 11, 220, 28);
+        departmentsPanel.add(deptManageBox);
 
         JButton addProgramButton = new JButton("Add Program");
-        addProgramButton.setBounds(168, 10, 130, 30);
+        addProgramButton.setBounds(485, 10, 135, 30);
         addProgramButton.addActionListener(e -> addProgram());
         departmentsPanel.add(addProgramButton);
 
         JButton removeProgramButton = new JButton("Remove Program");
-        removeProgramButton.setBounds(306, 10, 165, 30);
+        removeProgramButton.setBounds(628, 10, 155, 30);
         removeProgramButton.addActionListener(e -> removeProgram());
         departmentsPanel.add(removeProgramButton);
 
-        JButton refreshDepartmentsButton = new JButton("Refresh");
-        refreshDepartmentsButton.setBounds(479, 10, 97, 30);
-        refreshDepartmentsButton.addActionListener(e -> refreshDepartments());
-        departmentsPanel.add(refreshDepartmentsButton);
-
-        JLabel departmentLabel = new JLabel("Department:");
-        departmentLabel.setBounds(10, 52, 92, 25);
-        departmentsPanel.add(departmentLabel);
-
-        deptBox.setBounds(108, 49, 218, 28);
-        deptBox.addActionListener(e -> fillDeptPrograms());
-        departmentsPanel.add(deptBox);
-
-        JLabel programLabel = new JLabel("Program:");
-        programLabel.setBounds(340, 52, 70, 25);
-        departmentsPanel.add(programLabel);
-
-        deptProgramBox.setBounds(414, 49, 210, 28);
-        departmentsPanel.add(deptProgramBox);
-
         JScrollPane departmentsScroll = new JScrollPane(departmentsTable);
-        departmentsScroll.setBounds(10, 88, 845, 375);
+        departmentsScroll.setBounds(10, 55, 845, 405);
         departmentsPanel.add(departmentsScroll);
 
-        departmentsTable.getSelectionModel().addListSelectionListener(e -> {
-            if (e.getValueIsAdjusting()) {
-                return;
-            }
-            Department department = selectedDepartment();
-            if (department != null) {
-                deptBox.setSelectedItem(department);
-            }
-        });
-
+        // ==================== TAB 3: COURSES & PREREQUISITES ====================
         JPanel coursesPanel = new JPanel();
         coursesPanel.setLayout(null);
 
@@ -206,15 +191,15 @@ public class AdminFrame extends JFrame {
         deleteCourseButton.addActionListener(e -> deleteCourse());
         coursesPanel.add(deleteCourseButton);
 
+        JButton addPrereqButton = new JButton("Add Prerequisite");
+        addPrereqButton.setBounds(444, 10, 155, 30);
+        addPrereqButton.addActionListener(e -> addPrerequisite());
+        coursesPanel.add(addPrereqButton);
+
         JButton refreshCoursesButton = new JButton("Refresh");
-        refreshCoursesButton.setBounds(444, 10, 97, 30);
+        refreshCoursesButton.setBounds(607, 10, 97, 30);
         refreshCoursesButton.addActionListener(e -> refreshCourses());
         coursesPanel.add(refreshCoursesButton);
-
-        JButton addPrerequisiteButton = new JButton("Add Prerequisite");
-        addPrerequisiteButton.setBounds(549, 10, 170, 30);
-        addPrerequisiteButton.addActionListener(e -> addPrerequisite());
-        coursesPanel.add(addPrerequisiteButton);
 
         JLabel courseSearchLabel = new JLabel("Search:");
         courseSearchLabel.setBounds(10, 52, 54, 25);
@@ -232,6 +217,7 @@ public class AdminFrame extends JFrame {
         coursesScroll.setBounds(10, 88, 845, 375);
         coursesPanel.add(coursesScroll);
 
+        // ==================== TAB 4: REGISTRATIONS ====================
         JPanel registrationsPanel = new JPanel();
         registrationsPanel.setLayout(null);
 
@@ -263,35 +249,37 @@ public class AdminFrame extends JFrame {
         registrationsScroll.setBounds(10, 55, 845, 405);
         registrationsPanel.add(registrationsScroll);
 
+        // ==================== TAB 5: REPORTS ====================
         JPanel reportsPanel = new JPanel();
         reportsPanel.setLayout(null);
 
-        JLabel filterLabel = new JLabel("Filter:");
-        filterLabel.setBounds(10, 15, 50, 25);
-        reportsPanel.add(filterLabel);
+        JLabel filterByLabel = new JLabel("Filter By:");
+        filterByLabel.setBounds(10, 15, 65, 25);
+        reportsPanel.add(filterByLabel);
 
-        reportTypeBox.setBounds(62, 12, 140, 28);
-        reportTypeBox.addActionListener(e -> fillReportValues());
-        reportsPanel.add(reportTypeBox);
+        reportFilterBox.setBounds(80, 12, 130, 28);
+        reportFilterBox.addActionListener(e -> refreshReportValues());
+        reportsPanel.add(reportFilterBox);
 
-        JLabel valueLabel = new JLabel("Value:");
-        valueLabel.setBounds(214, 15, 50, 25);
-        reportsPanel.add(valueLabel);
+        JLabel filterValLabel = new JLabel("Value:");
+        filterValLabel.setBounds(225, 15, 48, 25);
+        reportsPanel.add(filterValLabel);
 
-        reportValueBox.setBounds(266, 12, 220, 28);
+        reportValueBox.setBounds(278, 12, 230, 28);
         reportsPanel.add(reportValueBox);
 
-        JButton generateButton = new JButton("Generate Report");
-        generateButton.setBounds(498, 10, 160, 30);
-        generateButton.addActionListener(e -> generateReport());
-        reportsPanel.add(generateButton);
+        JButton generateReportButton = new JButton("Generate Report");
+        generateReportButton.setBounds(520, 10, 155, 30);
+        generateReportButton.addActionListener(e -> generateReport());
+        reportsPanel.add(generateReportButton);
 
-        reportArea.setEditable(false);
-        reportArea.setFont(new Font("Monospaced", Font.PLAIN, 12));
-        JScrollPane reportScroll = new JScrollPane(reportArea);
+        studentReportArea.setEditable(false);
+        studentReportArea.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
+        JScrollPane reportScroll = new JScrollPane(studentReportArea);
         reportScroll.setBounds(10, 55, 845, 405);
         reportsPanel.add(reportScroll);
 
+        // ==================== TABS & MENU ====================
         JTabbedPane tabs = new JTabbedPane();
         tabs.setBounds(10, 10, 875, 505);
         tabs.addTab("Students", studentsPanel);
@@ -321,18 +309,20 @@ public class AdminFrame extends JFrame {
 
     private void refreshAll() {
         refreshStudents();
-        refreshCourses();
         refreshDepartments();
+        refreshDeptManageBox();
+        refreshCourses();
         refreshRegistrations();
         refreshStudentBox();
         refreshCourseBox();
-        fillReportValues();
+        refreshReportValues();
     }
 
     private void setStatus(String text) {
         statusLabel.setText(text);
     }
 
+    // ==================== STUDENTS METHODS ====================
     private void refreshStudents() {
         studentsModel.setRowCount(0);
         shownStudents.clear();
@@ -393,6 +383,12 @@ public class AdminFrame extends JFrame {
             return;
         }
 
+        String rawPassword = new String(passwordField.getPassword());
+        if (rawPassword.trim().isEmpty()) {
+            setStatus("Nothing added: password cannot be empty.");
+            return;
+        }
+
         Department department = (Department) departmentBox.getSelectedItem();
         Program program = (Program) programBox.getSelectedItem();
         if (department == null || program == null) {
@@ -404,7 +400,7 @@ public class AdminFrame extends JFrame {
                 idField.getText().trim(),
                 nameField.getText().trim(),
                 emailField.getText().trim(),
-                new String(passwordField.getPassword()),
+                rawPassword,
                 (Integer) levelBox.getSelectedItem(),
                 department,
                 program);
@@ -413,7 +409,7 @@ public class AdminFrame extends JFrame {
             setStatus("Added student " + student.getId() + ".");
             refreshAll();
         } else {
-            setStatus("Nothing added: the ID is already used, or a field is empty.");
+            setStatus("Nothing added: duplicate ID/email, invalid email, or an empty field.");
         }
     }
 
@@ -430,9 +426,9 @@ public class AdminFrame extends JFrame {
 
         JPanel form = form(new String[]{"ID:", "Name:", "Level:"},
                 new Component[]{new JLabel(student.getId()), nameField, levelBox});
-        JPanel content = new JPanel(new java.awt.BorderLayout(0, 8));
-        content.add(new JLabel("updateStudent() changes the name and the level only."), java.awt.BorderLayout.NORTH);
-        content.add(form, java.awt.BorderLayout.CENTER);
+        JPanel content = new JPanel(new BorderLayout(0, 8));
+        content.add(new JLabel("updateStudent() changes the name and the level only."), BorderLayout.NORTH);
+        content.add(form, BorderLayout.CENTER);
 
         if (JOptionPane.showConfirmDialog(this, content, "Edit Student",
                 JOptionPane.OK_CANCEL_OPTION) != JOptionPane.OK_OPTION) {
@@ -470,33 +466,13 @@ public class AdminFrame extends JFrame {
     }
 
     private void searchStudent() {
-        String keyword = studentSearchField.getText();
-        Student student = admin.searchStudent(fm, keyword);
+        Student student = admin.searchStudent(fm, studentSearchField.getText());
         if (student == null) {
-            student = findStudent(keyword);
-        }
-        if (student == null) {
-            setStatus("No student matches that ID, name or email.");
+            setStatus("No student matches that ID or name.");
             return;
         }
         selectStudentRow(student.getId());
         setStatus("Found " + student.getId() + " - " + student.getName() + ".");
-    }
-
-    // searchStudent() takes an exact ID or a first-name match, so a partial word is looked for here.
-    private Student findStudent(String keyword) {
-        if (keyword == null || keyword.trim().isEmpty()) {
-            return null;
-        }
-        String text = keyword.trim().toLowerCase();
-        for (Student student : admin.listStudents(fm)) {
-            if (containsText(student.getId(), text)
-                    || containsText(student.getName(), text)
-                    || containsText(student.getEmail(), text)) {
-                return student;
-            }
-        }
-        return null;
     }
 
     private void selectStudentRow(String id) {
@@ -519,156 +495,127 @@ public class AdminFrame extends JFrame {
         }
     }
 
+    // ==================== DEPARTMENTS & PROGRAMS METHODS ====================
     private void refreshDepartments() {
-        Department selected = (Department) deptBox.getSelectedItem();
-
         departmentsModel.setRowCount(0);
-        shownDepartments.clear();
-        for (Department department : fm.departments) {
-            shownDepartments.add(department);
-            departmentsModel.addRow(new Object[]{
-                department.getDeptId(),
-                department.getDeptName(),
-                programText(department)
-            });
-        }
-
-        deptBox.removeAllItems();
-        for (Department department : fm.departments) {
-            deptBox.addItem(department);
-        }
-        if (selected != null) {
-            deptBox.setSelectedItem(selected);
-        }
-        fillDeptPrograms();
-    }
-
-    private Department selectedDepartment() {
-        int row = departmentsTable.getSelectedRow();
-        if (row < 0 || row >= shownDepartments.size()) {
-            return null;
-        }
-        return shownDepartments.get(row);
-    }
-
-    private String programText(Department department) {
-        if (department.getPrograms().isEmpty()) {
-            return "-";
-        }
-        StringBuilder text = new StringBuilder();
-        for (Program program : department.getPrograms()) {
-            if (text.length() > 0) {
-                text.append(", ");
+        shownRowDepts.clear();
+        shownRowPrograms.clear();
+        for (Department dept : fm.departments) {
+            if (dept == null) {
+                continue;
             }
-            text.append(program.getProgramName());
-        }
-        return text.toString();
-    }
-
-    private void fillDeptPrograms() {
-        Program selected = (Program) deptProgramBox.getSelectedItem();
-        deptProgramBox.removeAllItems();
-
-        Department department = (Department) deptBox.getSelectedItem();
-        if (department == null) {
-            return;
-        }
-        for (Program program : department.getPrograms()) {
-            deptProgramBox.addItem(program);
-        }
-        if (selected != null) {
-            deptProgramBox.setSelectedItem(selected);
-        }
-    }
-
-    private Program findProgram(Department department, String programId) {
-        for (Program program : department.getPrograms()) {
-            if (program.getProgramId() != null && program.getProgramId().equalsIgnoreCase(programId)) {
-                return program;
+            if (dept.getPrograms() == null || dept.getPrograms().isEmpty()) {
+                shownRowDepts.add(dept);
+                shownRowPrograms.add(null);
+                departmentsModel.addRow(new Object[]{
+                    dept.getDeptId(),
+                    dept.getDeptName(),
+                    "-",
+                    "-"
+                });
+            } else {
+                for (Program prog : dept.getPrograms()) {
+                    shownRowDepts.add(dept);
+                    shownRowPrograms.add(prog);
+                    departmentsModel.addRow(new Object[]{
+                        dept.getDeptId(),
+                        dept.getDeptName(),
+                        prog.getProgramId(),
+                        prog.getProgramName()
+                    });
+                }
             }
         }
-        return null;
+    }
+
+    private void refreshDeptManageBox() {
+        Department selected = (Department) deptManageBox.getSelectedItem();
+        deptManageBox.removeAllItems();
+        for (Department dept : fm.departments) {
+            deptManageBox.addItem(dept);
+        }
+        if (selected != null) {
+            deptManageBox.setSelectedItem(selected);
+        }
     }
 
     private void addDepartment() {
         JTextField idField = new JTextField();
         JTextField nameField = new JTextField();
-
-        JPanel form = form(new String[]{"Department ID:", "Name:"},
-                new Component[]{idField, nameField});
+        JPanel form = form(new String[]{"Dept ID:", "Dept Name:"}, new Component[]{idField, nameField});
 
         if (JOptionPane.showConfirmDialog(this, form, "Add Department",
                 JOptionPane.OK_CANCEL_OPTION) != JOptionPane.OK_OPTION) {
             return;
         }
 
-        Department department = new Department(idField.getText().trim(), nameField.getText().trim());
-        if (admin.manageDepartment(fm, department)) {
-            setStatus("Added department " + department.getDeptId() + ".");
+        Department dept = new Department(idField.getText().trim(), nameField.getText().trim());
+        if (admin.manageDepartment(fm, dept)) {
+            setStatus("Added department " + dept.getDeptName() + ".");
             refreshAll();
         } else {
-            setStatus("Nothing added: the department ID is empty or already used.");
+            setStatus("Nothing added: duplicate department ID/name or empty field.");
         }
     }
 
     private void addProgram() {
-        Department department = (Department) deptBox.getSelectedItem();
-        if (department == null) {
-            setStatus("Add a department first, then pick it in the list.");
+        Department dept = (Department) deptManageBox.getSelectedItem();
+        if (dept == null) {
+            setStatus("Select a department first.");
             return;
         }
 
         JTextField idField = new JTextField();
         JTextField nameField = new JTextField();
-
-        JPanel form = form(new String[]{"Department:", "Program ID:", "Program Name:"},
-                new Component[]{new JLabel(department.getDeptName()), idField, nameField});
+        JPanel form = form(
+                new String[]{"Department:", "Program ID:", "Program Name:"},
+                new Component[]{new JLabel(dept.getDeptName()), idField, nameField});
 
         if (JOptionPane.showConfirmDialog(this, form, "Add Program",
                 JOptionPane.OK_CANCEL_OPTION) != JOptionPane.OK_OPTION) {
             return;
         }
 
-        String programId = idField.getText().trim();
-        String programName = nameField.getText().trim();
-        if (programId.isEmpty() || programName.isEmpty()) {
-            setStatus("Nothing added: the program ID and the program name cannot be empty.");
-            return;
+        Program prog = new Program(idField.getText().trim(), nameField.getText().trim());
+        if (dept.addProgram(prog)) {
+            FileManager.saveData(fm);
+            setStatus("Added program " + prog.getProgramName() + " to " + dept.getDeptName() + ".");
+            refreshAll();
+        } else {
+            setStatus("Nothing added: duplicate program ID/name or empty field.");
         }
-        if (findProgram(department, programId) != null) {
-            setStatus("Nothing added: " + department.getDeptName() + " already has a program with the ID " + programId + ".");
-            return;
-        }
-
-        department.addProgram(new Program(programId, programName));
-        FileManager.saveData(fm);
-        setStatus("Added program " + programId + " to " + department.getDeptName() + ".");
-        refreshAll();
     }
 
     private void removeProgram() {
-        Department department = (Department) deptBox.getSelectedItem();
-        Program program = (Program) deptProgramBox.getSelectedItem();
-        if (department == null || program == null) {
-            setStatus("Pick a department and a program first.");
+        int row = departmentsTable.getSelectedRow();
+        if (row < 0 || row >= shownRowDepts.size()) {
+            setStatus("Select a program row in the table first.");
+            return;
+        }
+        Department dept = shownRowDepts.get(row);
+        Program prog = shownRowPrograms.get(row);
+        if (dept == null || prog == null) {
+            setStatus("Selected department has no program to remove.");
             return;
         }
 
         int answer = JOptionPane.showConfirmDialog(this,
-                "Remove program " + program.getProgramId() + " - " + program.getProgramName()
-                + " from " + department.getDeptName() + "?\n"
-                + "A student who is still on this program keeps it.",
+                "Remove program " + prog.getProgramName() + " from " + dept.getDeptName() + "?",
                 "Remove Program", JOptionPane.YES_NO_OPTION);
         if (answer != JOptionPane.YES_OPTION) {
             return;
         }
 
-        department.removeProgram(program.getProgramId());
-        FileManager.saveData(fm);
-        setStatus("Removed program " + program.getProgramId() + " from " + department.getDeptName() + ".");
-        refreshAll();
+        if (dept.removeProgram(prog.getProgramId())) {
+            FileManager.saveData(fm);
+            setStatus("Removed program " + prog.getProgramName() + ".");
+            refreshAll();
+        } else {
+            setStatus("Nothing removed: program not found.");
+        }
     }
 
+    // ==================== COURSES & PREREQUISITES METHODS ====================
     private void refreshCourses() {
         coursesModel.setRowCount(0);
         shownCourses.clear();
@@ -679,23 +626,23 @@ public class AdminFrame extends JFrame {
                 course.getCourseTitle(),
                 course.getCourseCapacity(),
                 course.getRegistrations().size(),
-                prerequisiteText(course)
+                prerequisitesText(course)
             });
         }
     }
 
-    private String prerequisiteText(Course course) {
-        if (course.getPrerequisites().isEmpty()) {
-            return "-";
+    private String prerequisitesText(Course course) {
+        if (course.getPrerequisites() == null || course.getPrerequisites().isEmpty()) {
+            return "None";
         }
-        StringBuilder text = new StringBuilder();
-        for (Course prerequisite : course.getPrerequisites()) {
-            if (text.length() > 0) {
-                text.append(", ");
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < course.getPrerequisites().size(); i++) {
+            if (i > 0) {
+                sb.append(", ");
             }
-            text.append(prerequisite.getCourseCode());
+            sb.append(course.getPrerequisites().get(i).getCourseCode());
         }
-        return text.toString();
+        return sb.toString();
     }
 
     private Course selectedCourse() {
@@ -732,62 +679,8 @@ public class AdminFrame extends JFrame {
             setStatus("Added course " + course.getCourseCode() + ".");
             refreshAll();
         } else {
-            setStatus("Nothing added: the code is already used, or a field is empty, or the capacity is 0.");
+            setStatus("Nothing added: the code is already used, or a field is empty, or capacity <= 0.");
         }
-    }
-
-    private void addPrerequisite() {
-        if (fm.courses.size() < 2) {
-            setStatus("Two courses are needed: one to take the prerequisite and one to be the prerequisite.");
-            return;
-        }
-
-        Course selected = selectedCourse();
-        JComboBox<Course> courseChoice = new JComboBox<>();
-        JComboBox<Course> prerequisiteChoice = new JComboBox<>();
-        for (Course course : fm.courses) {
-            courseChoice.addItem(course);
-            prerequisiteChoice.addItem(course);
-        }
-        if (selected != null) {
-            courseChoice.setSelectedItem(selected);
-        }
-
-        JPanel form = form(new String[]{"Course:", "Prerequisite:"},
-                new Component[]{courseChoice, prerequisiteChoice});
-        JPanel content = new JPanel(new java.awt.BorderLayout(0, 8));
-        content.add(new JLabel("The student must pass the prerequisite (grade 50 or more) before registering in the course."),
-                java.awt.BorderLayout.NORTH);
-        content.add(form, java.awt.BorderLayout.CENTER);
-
-        if (JOptionPane.showConfirmDialog(this, content, "Add Prerequisite",
-                JOptionPane.OK_CANCEL_OPTION) != JOptionPane.OK_OPTION) {
-            return;
-        }
-
-        Course course = (Course) courseChoice.getSelectedItem();
-        Course prerequisite = (Course) prerequisiteChoice.getSelectedItem();
-        if (course == null || prerequisite == null) {
-            setStatus("Nothing added: pick a course and a prerequisite.");
-            return;
-        }
-        if (course.getCourseCode().equalsIgnoreCase(prerequisite.getCourseCode())) {
-            setStatus("Nothing added: a course cannot be its own prerequisite.");
-            return;
-        }
-        for (Course existing : course.getPrerequisites()) {
-            if (existing.getCourseCode().equalsIgnoreCase(prerequisite.getCourseCode())) {
-                setStatus("Nothing added: " + prerequisite.getCourseCode()
-                        + " is already a prerequisite of " + course.getCourseCode() + ".");
-                return;
-            }
-        }
-
-        course.addPrerequisite(prerequisite);
-        FileManager.saveData(fm);
-        setStatus("Added " + prerequisite.getCourseCode()
-                + " as a prerequisite of " + course.getCourseCode() + ".");
-        refreshCourses();
     }
 
     private void editCourse() {
@@ -802,9 +695,9 @@ public class AdminFrame extends JFrame {
 
         JPanel form = form(new String[]{"Code:", "Title:", "Capacity:"},
                 new Component[]{new JLabel(course.getCourseCode()), titleField, capacityField});
-        JPanel content = new JPanel(new java.awt.BorderLayout(0, 8));
-        content.add(new JLabel("updateCourse() changes the title and the capacity only."), java.awt.BorderLayout.NORTH);
-        content.add(form, java.awt.BorderLayout.CENTER);
+        JPanel content = new JPanel(new BorderLayout(0, 8));
+        content.add(new JLabel("updateCourse() changes the title and the capacity only."), BorderLayout.NORTH);
+        content.add(form, BorderLayout.CENTER);
 
         if (JOptionPane.showConfirmDialog(this, content, "Edit Course",
                 JOptionPane.OK_CANCEL_OPTION) != JOptionPane.OK_OPTION) {
@@ -821,9 +714,9 @@ public class AdminFrame extends JFrame {
 
         if (admin.updateCourse(fm, course.getCourseCode(), titleField.getText(), capacity)) {
             setStatus("Updated course " + course.getCourseCode() + ".");
-            refreshCourses();
+            refreshAll();
         } else {
-            setStatus("Nothing updated: the title is empty or the capacity is 0.");
+            setStatus("Nothing updated: empty title or capacity less than enrolled students.");
         }
     }
 
@@ -849,36 +742,57 @@ public class AdminFrame extends JFrame {
         }
     }
 
-    private void searchCourse() {
-        String keyword = courseSearchField.getText();
-        Course course = admin.searchCourse(fm, keyword);
-        if (course == null) {
-            course = findCourse(keyword);
+    private void addPrerequisite() {
+        ArrayList<Course> courses = admin.listCourses(fm);
+        if (courses.size() < 2) {
+            setStatus("Need at least 2 courses to link a prerequisite.");
+            return;
         }
+
+        JComboBox<Course> targetBox = new JComboBox<>();
+        JComboBox<Course> prereqBox = new JComboBox<>();
+        for (Course c : courses) {
+            targetBox.addItem(c);
+            prereqBox.addItem(c);
+        }
+
+        Course preselected = selectedCourse();
+        if (preselected != null) {
+            targetBox.setSelectedItem(preselected);
+        }
+
+        JPanel form = form(
+                new String[]{"Target Course:", "Required Prerequisite:"},
+                new Component[]{targetBox, prereqBox});
+
+        if (JOptionPane.showConfirmDialog(this, form, "Add Prerequisite",
+                JOptionPane.OK_CANCEL_OPTION) != JOptionPane.OK_OPTION) {
+            return;
+        }
+
+        Course target = (Course) targetBox.getSelectedItem();
+        Course prereq = (Course) prereqBox.getSelectedItem();
+        if (target == null || prereq == null) {
+            return;
+        }
+
+        if (target.addPrerequisite(prereq)) {
+            FileManager.saveData(fm);
+            setStatus("Added " + prereq.getCourseCode() + " as prerequisite for " + target.getCourseCode() + ".");
+            refreshCourses();
+        } else {
+            setStatus("Not added: same course, already a prerequisite, or circular dependency.");
+        }
+    }
+
+    private void searchCourse() {
+        Course course = admin.searchCourse(fm, courseSearchField.getText());
         if (course == null) {
-            setStatus("No course matches that code or title.");
+            setStatus("No course has that code.");
             return;
         }
         selectCourseRow(course.getCourseCode());
         setStatus("Found " + course.getCourseCode() + " - " + course.getCourseTitle() + ".");
-    }
-
-    // searchCourse() takes an exact code, so a partial word is looked for here.
-    private Course findCourse(String keyword) {
-        if (keyword == null || keyword.trim().isEmpty()) {
-            return null;
-        }
-        String text = keyword.trim().toLowerCase();
-        for (Course course : admin.listCourses(fm)) {
-            if (containsText(course.getCourseCode(), text) || containsText(course.getCourseTitle(), text)) {
-                return course;
-            }
-        }
-        return null;
-    }
-
-    private boolean containsText(String value, String text) {
-        return value != null && value.toLowerCase().contains(text);
     }
 
     private void selectCourseRow(String code) {
@@ -891,6 +805,7 @@ public class AdminFrame extends JFrame {
         }
     }
 
+    // ==================== REGISTRATIONS METHODS ====================
     private void refreshStudentBox() {
         studentBox.removeAllItems();
         for (Student student : admin.listStudents(fm)) {
@@ -926,70 +841,6 @@ public class AdminFrame extends JFrame {
         return String.valueOf(grade);
     }
 
-    private void fillReportValues() {
-        String type = (String) reportTypeBox.getSelectedItem();
-        reportValueBox.removeAllItems();
-        if (type == null) {
-            return;
-        }
-
-        if (type.equals("LEVEL")) {
-            for (int level = 1; level <= 6; level++) {
-                reportValueBox.addItem(String.valueOf(level));
-            }
-        } else if (type.equals("DEPT")) {
-            for (Department department : fm.departments) {
-                reportValueBox.addItem(department.getDeptName());
-            }
-        } else if (type.equals("PROGRAM")) {
-            for (Department department : fm.departments) {
-                for (Program program : department.getPrograms()) {
-                    if (!reportValueListed(program.getProgramName())) {
-                        reportValueBox.addItem(program.getProgramName());
-                    }
-                }
-            }
-        } else {
-            reportValueBox.addItem("All");
-        }
-    }
-
-    private boolean reportValueListed(String value) {
-        for (int i = 0; i < reportValueBox.getItemCount(); i++) {
-            if (reportValueBox.getItemAt(i).equalsIgnoreCase(value)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private void generateReport() {
-        String type = (String) reportTypeBox.getSelectedItem();
-        if (type == null) {
-            setStatus("Pick a filter type first.");
-            return;
-        }
-
-        String value = (String) reportValueBox.getSelectedItem();
-        if (!type.equals("ALL") && value == null) {
-            setStatus("Pick a value for the " + type + " filter first.");
-            return;
-        }
-
-        String report = admin.generateStudentReport(fm, type, value);
-        if (report == null || report.trim().isEmpty()) {
-            reportArea.setText("No report to show: generateStudentReport() returned null."
-                    + "\n\nThe method in Admin.java is still a TODO, so there is nothing to print yet."
-                    + "\nFilter: " + type + (value == null ? "" : " = " + value));
-            setStatus("generateStudentReport() returned null.");
-            return;
-        }
-
-        reportArea.setText(report);
-        reportArea.setCaretPosition(0);
-        setStatus("Report generated for " + type + (value == null ? "" : " = " + value) + ".");
-    }
-
     private void register() {
         Student student = (Student) studentBox.getSelectedItem();
         Course course = (Course) courseBox.getSelectedItem();
@@ -1007,7 +858,6 @@ public class AdminFrame extends JFrame {
         refreshCourses();
     }
 
-    // registerStudent only returns false, so the same two checks are used to name the reason.
     private String whyNotRegistered(Student student, Course course) {
         for (Registration registration : student.getRegistrations()) {
             if (registration.getCourse() != null
@@ -1048,6 +898,56 @@ public class AdminFrame extends JFrame {
         refreshCourses();
     }
 
+    // ==================== REPORTS METHODS ====================
+    private void refreshReportValues() {
+        String filter = (String) reportFilterBox.getSelectedItem();
+        reportValueBox.removeAllItems();
+        if (filter == null || filter.equals("ALL")) {
+            reportValueBox.addItem("-");
+            reportValueBox.setEnabled(false);
+            return;
+        }
+
+        reportValueBox.setEnabled(true);
+        if (filter.equals("LEVEL")) {
+            for (int lvl = 1; lvl <= 6; lvl++) {
+                reportValueBox.addItem(String.valueOf(lvl));
+            }
+        } else if (filter.equals("DEPT")) {
+            for (Department d : fm.departments) {
+                if (d != null && d.getDeptName() != null) {
+                    reportValueBox.addItem(d.getDeptName());
+                }
+            }
+        } else if (filter.equals("PROGRAM")) {
+            for (Department d : fm.departments) {
+                if (d != null && d.getPrograms() != null) {
+                    for (Program p : d.getPrograms()) {
+                        if (p != null && p.getProgramName() != null) {
+                            reportValueBox.addItem(p.getProgramName());
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private void generateReport() {
+        String filter = (String) reportFilterBox.getSelectedItem();
+        String value = (reportValueBox.getSelectedItem() != null)
+                ? reportValueBox.getSelectedItem().toString()
+                : "";
+        if ("ALL".equals(filter)) {
+            value = "";
+        }
+
+        String report = admin.generateStudentReport(fm, filter, value);
+        studentReportArea.setText(report);
+        studentReportArea.setCaretPosition(0);
+        setStatus("Generated student report (" + filter + ").");
+    }
+
+    // ==================== HELPERS ====================
     private JPanel form(String[] labels, Component[] inputs) {
         JPanel panel = new JPanel(new GridLayout(0, 2, 6, 6));
         for (int i = 0; i < labels.length; i++) {

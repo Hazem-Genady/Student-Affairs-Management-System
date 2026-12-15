@@ -20,7 +20,9 @@ public class Registration implements Serializable {
 
     //---------------------Methods---------------------//
     public void setGrade(double grade) {
-        this.grade = grade;
+        if (Double.isFinite(grade) && grade >= 0.0 && grade <= 100.0) {
+            this.grade = grade;
+        }
     }
 
     public void addAttendance(String record) {

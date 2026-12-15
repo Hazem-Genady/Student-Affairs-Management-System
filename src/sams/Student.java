@@ -43,14 +43,22 @@ public class Student extends User implements Serializable {
     }
 
     public boolean updateStudentProfile(FileManager fm, String newName, String newEmail, String newPassword) {
-        if (fm == null
+        if (fm == null || fm.users == null
                 || newName == null || newName.trim().isEmpty()
-                || newEmail == null || !newEmail.contains("@")
+                || newEmail == null || !newEmail.trim().contains("@")
                 || newPassword == null || newPassword.trim().isEmpty()) {
             return false;
         }
 
-        super.updateProfile(newName.trim(), newEmail.trim(), newPassword);
+        String trimmedEmail = newEmail.trim();
+        for (User u : fm.users) {
+            if (u != null && u != this && u.getEmail() != null
+                    && u.getEmail().trim().equalsIgnoreCase(trimmedEmail)) {
+                return false;
+            }
+        }
+
+        super.updateProfile(newName.trim(), trimmedEmail, newPassword);
         FileManager.saveData(fm);
         return true;
     }
@@ -73,7 +81,9 @@ public class Student extends User implements Serializable {
     }
 
     public void setLevel(int level) {
-        this.level = level;
+        if (level >= 1 && level <= 6) {
+            this.level = level;
+        }
     }
 
     @Override

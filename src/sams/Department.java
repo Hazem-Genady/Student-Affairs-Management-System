@@ -17,35 +17,34 @@ public class Department implements Serializable {
     }
 
     //---------------------Methods---------------------//
-    public void addProgram(Program p) {
-        boolean isExist = false;
+    public boolean addProgram(Program p) {
+        if (p == null || p.getProgramId() == null || p.getProgramId().trim().isEmpty()
+                || p.getProgramName() == null || p.getProgramName().trim().isEmpty()) {
+            return false;
+        }
         for (Program program : programs) {
-            if (program.getProgramId().equals(p.getProgramId())) {
-                isExist = true;
+            if (program.getProgramId().trim().equalsIgnoreCase(p.getProgramId().trim())
+                    || program.getProgramName().trim().equalsIgnoreCase(p.getProgramName().trim())) {
+                return false;
             }
         }
-        if (isExist) {
-            System.out.println("Error, A Program with this ID is already exist...");
-        } else {
-            this.programs.add(p);
-            System.out.println("The Program is added successfully!");
-        }
+        this.programs.add(p);
+        return true;
     }
 
-    public void removeProgram(String programID) {
-        boolean isExist = false;
-        for (Program program : programs) {
-            if (program.getProgramId().equalsIgnoreCase(programID)) {
-                isExist = true;
-                this.programs.remove(program);
-                break;
+    public boolean removeProgram(String programID) {
+        if (programID == null || programID.trim().isEmpty()) {
+            return false;
+        }
+        String targetId = programID.trim();
+        for (int i = 0; i < programs.size(); i++) {
+            Program program = programs.get(i);
+            if (program.getProgramId() != null && program.getProgramId().trim().equalsIgnoreCase(targetId)) {
+                this.programs.remove(i);
+                return true;
             }
         }
-        if (isExist) {
-            System.out.println("The Program is removed successfully!");
-        } else {
-            System.out.println("Error, There is no program has this ID...");
-        }
+        return false;
     }
 
     //--------------------Getters--------------------//

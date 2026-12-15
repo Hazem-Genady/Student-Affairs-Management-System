@@ -20,6 +20,7 @@ public class SamsApp {
         });
     }
 
+    // Sample data initialized on first launch if data.dat does not exist yet
     private static void createSampleData(FileManager fm) {
         Department cs = new Department("D01", "Computer Science");
         Program se = new Program("P01", "Software Engineering");
@@ -30,8 +31,12 @@ public class SamsApp {
         fm.users.add(new Instructor("I01", "Dr. Omar", "doc@uni.edu", "1234", cs));
         fm.users.add(new Student("S01", "Beshair", "std@uni.edu", "1234", 2, cs, se));
 
-        fm.courses.add(new Course("CS101", "Programming 1", 50));
-z
+        Course cs101 = new Course("CS101", "Programming 1", 50);
+        Course cs102 = new Course("CS102", "Data Structures", 40);
+        cs102.addPrerequisite(cs101);
+        fm.courses.add(cs101);
+        fm.courses.add(cs102);
+
         FileManager.saveData(fm);
     }
 }
